@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>迎新之旅・回報站</title>
+<style>
+:root{
+  --parch:#f3e6c4; --parch2:#ead6ac; --ink:#4b3b25; --line:#9c7b45;
+  --red:#b5452f; --green:#5f7d35; --gold:#e8b23a; --goldlt:#f6dd9a;
+  --stamp:#c0442e;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"PingFang TC","Noto Sans TC","Heiti TC",sans-serif;
+  color:var(--ink);background:#c9ad78;
+  background-image:radial-gradient(circle at 20% 10%,#f6ebcf,transparent 60%),
+                   radial-gradient(circle at 80% 90%,#e6cf9f,transparent 55%),
+                   linear-gradient(#e7d3a6,#d9bf8a);
+  -webkit-font-smoothing:antialiased;padding:0 0 60px;}
+.wrap{max-width:760px;margin:0 auto;padding:16px;}
+.card{background:var(--parch);border:3px solid var(--line);border-radius:14px;
+  box-shadow:0 6px 0 rgba(120,90,40,.25),inset 0 0 40px rgba(156,123,69,.12);
+  padding:20px;margin:16px 0;position:relative;}
+.card::after{content:"";position:absolute;inset:6px;border:1px dashed rgba(156,123,69,.5);border-radius:9px;pointer-events:none}
+h1{font-size:28px;margin:4px 0;text-align:center;letter-spacing:2px}
+h1 .star{color:var(--gold)}
+.sub{text-align:center;color:#7a6338;margin:0 0 6px;font-size:15px}
+.board{width:100%;border-radius:10px;border:2px solid var(--line);display:block;margin:10px 0}
+.legend{display:grid;grid-template-columns:1fr;gap:10px;margin-top:6px}
+.lg{display:flex;gap:10px;align-items:flex-start;background:var(--parch2);
+  border:1.5px solid var(--line);border-radius:10px;padding:10px 12px}
+.lg .n{flex:0 0 34px;height:34px;border-radius:50%;background:var(--red);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px}
+.lg b{font-size:16px}
+.lg small{color:#7a6338}
+.gift{margin-top:12px;background:linear-gradient(#fff6e0,var(--goldlt));
+  border:2px solid var(--gold);border-radius:12px;padding:12px 14px;text-align:center;font-size:16px}
+.gift b{color:var(--red)}
+.step{margin:14px 0}
+.step .lab{font-weight:700;font-size:15px;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+.step .lab .dot{width:22px;height:22px;border-radius:50%;background:var(--green);color:#fff;
+  display:inline-flex;align-items:center;justify-content:center;font-size:13px}
+select,.btnrow button{font-family:inherit}
+select{width:100%;padding:12px;border:2px solid var(--line);border-radius:10px;background:#fffaf0;
+  font-size:16px;color:var(--ink);appearance:none;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'><path d='M4 6l4 4 4-4' stroke='%239c7b45' stroke-width='2' fill='none'/></svg>");
+  background-repeat:no-repeat;background-position:right 12px center}
+select:disabled{opacity:.45}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px}
+.btnrow button{flex:1 1 40%;padding:12px;border:2px solid var(--line);border-radius:10px;
+  background:var(--parch2);color:var(--ink);font-weight:700;font-size:16px;cursor:pointer}
+.btnrow button.on{background:var(--green);color:#fff;border-color:var(--green)}
+.hint{font-size:13px;color:#8a7140;margin-top:4px}
+.tasks{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:4px}
+.grp{grid-column:1/-1;font-weight:700;color:var(--red);margin-top:6px;border-bottom:1.5px dashed var(--line);padding-bottom:3px}
+.t{position:relative;background:var(--parch2);border:2px solid var(--line);border-radius:12px;
+  padding:12px 10px 12px 44px;font-size:15px;cursor:pointer;min-height:58px;display:flex;align-items:center;transition:.15s}
+.t .box{position:absolute;left:10px;top:50%;transform:translateY(-50%);
+  width:26px;height:26px;border:2px solid var(--line);border-radius:6px;background:#fffaf0}
+.t.done{background:#eaf1dc;border-color:var(--green)}
+.t.done .box{background:var(--green);border-color:var(--green)}
+.t.done .box::after{content:"✓";color:#fff;position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:800}
+.t.done::before{content:"已蓋章";position:absolute;right:8px;top:6px;color:var(--stamp);
+  font-size:11px;border:1.5px solid var(--stamp);border-radius:4px;padding:1px 4px;transform:rotate(-8deg);opacity:.8}
+.meter{margin-top:16px;background:var(--parch2);border:2px solid var(--line);border-radius:12px;padding:14px}
+.meter .top{display:flex;justify-content:space-between;align-items:center;font-weight:700;margin-bottom:8px}
+.bar{height:16px;border-radius:9px;background:#e4d3ab;border:1px solid var(--line);overflow:hidden}
+.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--red));transition:.3s}
+.win{margin-top:10px;background:linear-gradient(#fff6e0,var(--goldlt));border:2px solid var(--gold);
+  border-radius:10px;padding:10px;text-align:center;font-weight:700;color:var(--red);display:none}
+.win.show{display:block}
+.crown{margin-top:10px;background:linear-gradient(#fff3d0,#f3cf6a);border:2px solid var(--gold);
+  border-radius:12px;padding:14px;text-align:center;font-weight:800;color:#8a3a1f;font-size:17px;
+  box-shadow:inset 0 0 20px rgba(232,178,58,.5);display:none}
+.crown.show{display:block;animation:pop .4s ease}
+.crown .big{font-size:34px;display:block;margin-bottom:2px}
+@keyframes pop{0%{transform:scale(.7);opacity:0}100%{transform:scale(1);opacity:1}}
+.saved{text-align:center;color:var(--green);font-size:13px;height:16px;margin-top:6px}
+.saved.pending{color:var(--red)}
+.submit{display:block;width:100%;margin-top:14px;padding:15px;border:none;border-radius:12px;
+  background:var(--green);color:#fff;font-size:17px;font-weight:800;font-family:inherit;cursor:pointer;
+  box-shadow:0 4px 0 #46612a;letter-spacing:1px;transition:.15s}
+.submit:active{transform:translateY(2px);box-shadow:0 2px 0 #46612a}
+.submit:disabled{background:#c3bca7;box-shadow:0 4px 0 #a39b85;cursor:default;transform:none}
+.submit.sent{background:var(--gold);box-shadow:0 4px 0 #b98a1f;color:#4b3b25}
+.cloud{text-align:center;font-size:12px;color:#8a7140;margin-top:2px;height:14px}
+@media(max-width:480px){
+  .wrap{padding:10px}
+  h1{font-size:23px}
+  .card{padding:15px}
+  .tasks{grid-template-columns:1fr}
+  .btnrow button{flex:1 1 100%}
+  .t{font-size:14px;min-height:52px;padding:10px 10px 10px 42px}
+  .lg b{font-size:15px}
+}
+.foot{text-align:center;color:#7a6338;font-size:12px;margin-top:10px;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="card">
+    <h1><span class="star">✦</span> 迎新之旅・回報站 <span class="star">✦</span></h1>
+    <p class="sub">福30 受洗新家人・初信陪伴 14 關卡</p>
+    <img class="board" src="welcome-board.webp" alt="迎新之旅旅程圖">
+  </div>
+
+  <div class="card">
+    <h1 style="font-size:22px">🗺️ 14 關卡任務</h1>
+    <div class="legend">
+      <div class="lg"><div class="n">❶</div><div><b>每週參加細胞小組</b>（共 4 次）</div></div>
+      <div class="lg"><div class="n">❷</div><div><b>每週參加主日崇拜</b>（共 4 次）</div></div>
+      <div class="lg"><div class="n">❸</div><div><b>《初信關鍵40》QT</b> 三次線上，一次實體 QT（共 4 次）</div></div>
+      <div class="lg"><div class="n">❹</div><div><b>參加與區長有約、與牧長有約</b></div></div>
+    </div>
+    <div class="gift">🎁 任務共 <b>14 項</b>，完成 <b>7 項</b>之新家人，可得到<b>精美禮物一份</b></div>
+  </div>
+
+  <div class="card">
+    <h1 style="font-size:22px">📩 開始回報</h1>
+
+    <div class="step">
+      <div class="lab"><span class="dot">1</span>選擇牧區</div>
+      <select id="s1"><option value="">— 請選擇牧區 —</option></select>
+    </div>
+    <div class="step">
+      <div class="lab"><span class="dot">2</span>選擇小區</div>
+      <select id="s2" disabled><option value="">—</option></select>
+    </div>
+    <div class="step">
+      <div class="lab"><span class="dot">3</span>選擇小組</div>
+      <select id="s3" disabled><option value="">—</option></select>
+    </div>
+    <div class="step">
+      <div class="lab"><span class="dot">4</span>選擇領隊</div>
+      <select id="s4" disabled><option value="">—</option></select>
+    </div>
+    <div class="step">
+      <div class="lab"><span class="dot">5</span>選擇要回報的新家人</div>
+      <div class="btnrow" id="ncbtns"><span class="hint">請先完成上面的選擇</span></div>
+    </div>
+  </div>
+
+  <div class="card" id="svcCard" style="display:none">
+    <h1 style="font-size:22px">🤝 領隊對 <span id="svcName"></span> 的本週服事</h1>
+    <p class="hint" style="text-align:center">針對這位新家人，選本週後勾選你完成的服事（可複選）。每位新家人分開記錄。</p>
+    <div class="step">
+      <div class="lab"><span class="dot">週</span>回報第幾週</div>
+      <div class="btnrow" id="wkbtns">
+        <button data-w="1">第一週</button><button data-w="2">第二週</button>
+        <button data-w="3">第三週</button><button data-w="4">第四週</button>
+      </div>
+    </div>
+    <div class="tasks" id="svcTasks" style="grid-template-columns:1fr"></div>
+    <button class="submit" id="svcSubmit" disabled>送出本週服事</button>
+    <div class="saved" id="svcSaved"></div>
+  </div>
+
+  <div class="card" id="progCard" style="display:none">
+    <h1 style="font-size:22px">⛵ <span id="ncName"></span> 的旅程</h1>
+    <p class="hint" style="text-align:center">點一下格子即可蓋章／取消，系統會自動記住，下次回報不用重來。</p>
+    <div class="tasks" id="tasks"></div>
+    <div class="meter">
+      <div class="top"><span>蒐集進度</span><span id="cnt">0 / 14</span></div>
+      <div class="bar"><i id="barfill"></i></div>
+      <div class="win" id="win">🎉 恭喜！已完成 7 關，可領取精美禮物一份！</div>
+      <div class="crown" id="crown"><span class="big">👑</span>全數完成！14 關全數蓋章<br>恭喜這位新家人走完整趟迎新之旅！</div>
+    </div>
+    <button class="submit" id="progSubmit" disabled>送出進度</button>
+    <div class="saved" id="saved"></div>
+  </div>
+
+  <p class="foot">福氣教會 Blessed and Blessing Church ・ 迎新之旅 第一階段 12.13–12.19<br>領隊回報・感謝你的擺上 🙏</p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script>
+// ===== 種子資料：牧區 → 小區 → 小組 → 領隊 → 新家人（小組由福30受洗名單撈出）=====
+const RAW = [
+ ["成人牧區","德民區","柏淵小組","洪國霖",["陳力儀"]],
+ ["成人牧區","德民區","柏淵小組","邱君玲",["王瀅智","戴丹妮"]],
+ ["成人牧區","德民區","筱瑩小組","李筱瑩",["楊乙真"]],
+ ["成人牧區","德民區","德民小組","盧榆臻",["楊東棋"]],
+ ["成人牧區","德民區","陶平小組","陶平",["蔡幸蓉"]],
+ ["成人牧區","德民區","朝聖小組","林秀䔛",["郭美慧"]],
+ ["成人牧區","德民區","弘甫小組","鄭弘甫",["廖學廣"]],
+ ["成人牧區","德民區","庭雪小組","黃庭雪",["溫詠涵"]],
+ ["成人牧區","德民區","能翔小組","邱雯琳",["趙俊傑","呂筱婷"]],
+ ["成人牧區","德民區","順龍小組","徐美芳",["謝斉展"]],
+ ["成人牧區","德民區","柏華小組","張尹宣",["劉佳琳"]],
+ ["成人牧區","德民區","千閔小組","鐘千閔",["李玉軒"]],
+ ["成人牧區","家中區","白薇小組","高家中",["陳舜生","林冠淳"]],
+ ["成人牧區","家中區","于珊小組","邱于珊",["宋柏諺"]],
+ ["成人牧區","柏宏區","敏恩小組","謝政洋、林怡萱",["徐毓瑄","陳傳曜"]],
+ ["成人牧區","柏宏區","儷螢小組","羅安妤、王儷螢",["謝貞瑜","賈靜荃"]],
+ ["成人牧區","柏宏區","儷螢小組","黃珮婷",["許馨予","辛健鴻"]],
+ ["成人牧區","志靖區","志靖小組","黃真娌",["陳佳和","劉采羚","鍾秝萱"]],
+ ["成人牧區","潤森區","幼綿小組","傅秀景",["張世佳"]],
+ ["成人牧區","文峰區","孟香小組","馮德祿",["熊偉達"]],
+ ["成人牧區","文峰區","淑珍小組","李麗琪",["鍾秋倢"]],
+ ["成人牧區","照旺區","月雲小組","鍾月雲",["劉啓功"]],
+ ["成人牧區","沛宏區","雅琇小組","張雅琇",["張玉尾"]],
+ ["成人牧區","迺安區","翠珍小組","王雅芳",["蘇絃玲"]],
+ ["社青牧區","志宏區","宸鑫小組","蔡宸濬",["蔡明傑","蔡明華"]],
+ ["社青牧區","志宏區","毅樹小組","楊舒婷",["黃鈺雯"]],
+ ["DJ牧區","曉荷區","曉荷小組","蘇瑞婷",["李孟苹"]],
+];
+
+const TASKS = [
+ {g:"❶ 每週參加細胞小組（共 4 次）",items:[["cell1","第 1 週・細胞小組"],["cell2","第 2 週・細胞小組"],["cell3","第 3 週・細胞小組"],["cell4","第 4 週・細胞小組"]]},
+ {g:"❷ 每週參加主日崇拜（共 4 次）",items:[["sun1","第 1 週・主日崇拜"],["sun2","第 2 週・主日崇拜"],["sun3","第 3 週・主日崇拜"],["sun4","第 4 週・主日崇拜"]]},
+ {g:"❸ 《初信關鍵40》QT（共 4 次）",items:[["qt1","線上 QT・第 1 次"],["qt2","線上 QT・第 2 次"],["qt3","線上 QT・第 3 次"],["qtf","實體 QT・面對面一次"]]},
+ {g:"❹ 牧養的約",items:[["zone","與區長有約"],["pastor","與牧長有約"]]},
+];
+// 領隊本週服事項目（照福29表單，可複選）
+const SVC = [
+ ["s_sun","我有邀約新家人參加主日崇拜"],
+ ["s_cell","我有邀約新家人參加小組聚會"],
+ ["s_qt","我有帶領新家人線上 QT"],
+ ["s_qtf","我有與新家人「面對面」進行《初信關鍵40天》QT（旅程中至少需實體 QT 一次）"],
+ ["s_zone","我有邀約新家人參加『區長日』活動"],
+ ["s_pastor","我有邀約新家人參加『與牧者有約』活動"],
+];
+const GIFT = 7, TOTAL = 14;
+
+// Supabase（共用 AI 助理專案，wj_ 表）
+let sb=null;
+try{ sb = supabase.createClient(window.APP_CONFIG.supabaseUrl, window.APP_CONFIG.supabaseKey); }catch(e){ sb=null; }
+
+// 建樹狀（leadId 用 小區/小組/領隊，穩定不隨排序改變）
+const tree = {};
+RAW.forEach(r=>{
+  const [mu,xiao,grp,lead,ncs]=r;
+  tree[mu]=tree[mu]||{};
+  tree[mu][xiao]=tree[mu][xiao]||{};
+  tree[mu][xiao][grp]=tree[mu][xiao][grp]||{};
+  tree[mu][xiao][grp][lead]={id:xiao+"/"+grp+"/"+lead,ncs};
+});
+
+const $=id=>document.getElementById(id);
+const s1=$("s1"),s2=$("s2"),s3=$("s3"),s4=$("s4");
+function fill(sel,arr,ph){sel.innerHTML="<option value=''>"+ph+"</option>"+arr.map(a=>`<option>${a}</option>`).join("");}
+fill(s1,Object.keys(tree),"— 請選擇牧區 —");
+
+let cur={mu:"",xiao:"",grp:"",lead:"",leadId:"",nc:""};
+function reset(from){
+  if(from<=2){s2.disabled=true;s2.innerHTML="<option>—</option>";}
+  if(from<=3){s3.disabled=true;s3.innerHTML="<option>—</option>";}
+  if(from<=4){s4.disabled=true;s4.innerHTML="<option>—</option>";}
+  $("ncbtns").innerHTML="<span class='hint'>請先完成上面的選擇</span>";
+  $("progCard").style.display="none";
+  $("svcCard").style.display="none";
+}
+s1.onchange=()=>{cur.mu=s1.value;reset(2);if(!cur.mu)return;fill(s2,Object.keys(tree[cur.mu]),"— 請選擇小區 —");s2.disabled=false;};
+s2.onchange=()=>{cur.xiao=s2.value;reset(3);if(!cur.xiao)return;fill(s3,Object.keys(tree[cur.mu][cur.xiao]),"— 請選擇小組 —");s3.disabled=false;};
+s3.onchange=()=>{cur.grp=s3.value;reset(4);if(!cur.grp)return;fill(s4,Object.keys(tree[cur.mu][cur.xiao][cur.grp]),"— 請選擇領隊 —");s4.disabled=false;};
+s4.onchange=()=>{cur.lead=s4.value;$("progCard").style.display="none";$("svcCard").style.display="none";
+  if(!cur.lead){$("ncbtns").innerHTML="<span class='hint'>請先完成上面的選擇</span>";return;}
+  const L=tree[cur.mu][cur.xiao][cur.grp][cur.lead];cur.leadId=L.id;
+  $("ncbtns").innerHTML=L.ncs.map(n=>`<button data-n="${n}">${n}</button>`).join("");
+  $("ncbtns").querySelectorAll("button").forEach(b=>b.onclick=()=>{
+    $("ncbtns").querySelectorAll("button").forEach(x=>x.classList.remove("on"));
+    b.classList.add("on");openNC(b.dataset.n);});
+};
+
+// ===== 領隊本週服事（對應 領隊－新家人－週次）=====
+let curWk=0, svcCache={};
+function svcLocalKey(w){return "wjsvc_"+cur.leadId+"_"+curNC+"_w"+w;}
+async function pullService(n){
+  const m={};
+  if(sb){try{
+    const {data}=await sb.from('wj_service').select('week,items').eq('lead_id',cur.leadId).eq('newcomer',n);
+    (data||[]).forEach(r=>m[r.week]=r.items||{});
+    return m;
+  }catch(e){}}
+  for(let w=1;w<=4;w++){try{const o=JSON.parse(localStorage.getItem(svcLocalKey(w)));if(o)m[w]=o;}catch(e){}}
+  return m;
+}
+async function pushService(w,items){
+  localStorage.setItem(svcLocalKey(w),JSON.stringify(items));
+  if(sb){try{await sb.from('wj_service').upsert({lead_id:cur.leadId,newcomer:curNC,week:w,items,updated_at:new Date().toISOString()});}catch(e){}}
+}
+async function openSvc(){
+  curWk=0;$("svcCard").style.display="block";$("svcName").textContent=curNC;
+  svcCache=await pullService(curNC);
+  $("wkbtns").querySelectorAll("button").forEach(b=>{
+    b.classList.remove("on");
+    b.onclick=()=>{curWk=+b.dataset.w;
+      $("wkbtns").querySelectorAll("button").forEach(x=>x.classList.remove("on"));
+      b.classList.add("on");renderSvc();};
+  });
+  $("svcTasks").innerHTML="<span class='hint'>請先選擇本週</span>";
+  resetSvcSubmit();
+}
+function renderSvc(){
+  const st=svcCache[curWk]||(svcCache[curWk]={});
+  const host=$("svcTasks");host.innerHTML="";
+  SVC.forEach(([k,label])=>{
+    const d=document.createElement("div");d.className="t"+(st[k]?" done":"");
+    d.innerHTML=`<span class="box"></span>${label}`;
+    d.onclick=()=>{st[k]=!st[k];if(!st[k])delete st[k];
+      d.classList.toggle("done");markSvcDirty();};
+    host.appendChild(d);
+  });
+  resetSvcSubmit();
+}
+function resetSvcSubmit(){const b=$("svcSubmit");b.disabled=true;b.classList.remove("sent");b.textContent="送出本週服事";$("svcSaved").textContent="";$("svcSaved").classList.remove("pending");}
+function markSvcDirty(){const b=$("svcSubmit");b.disabled=false;b.classList.remove("sent");b.textContent="送出本週服事";$("svcSaved").textContent="尚未送出，記得按下方「送出」";$("svcSaved").classList.add("pending");}
+$("svcSubmit").onclick=async()=>{
+  if(!curWk)return;
+  const b=$("svcSubmit");b.disabled=true;b.textContent="送出中…";
+  await pushService(curWk,svcCache[curWk]||{});
+  b.classList.add("sent");b.textContent="✓ 已送出";
+  $("svcSaved").textContent="✓ 已送出第"+["一","二","三","四"][curWk-1]+"週服事";$("svcSaved").classList.remove("pending");
+};
+
+// ===== 新家人 14 關卡 =====
+function progLocalKey(n){return "wj_"+cur.leadId+"_"+n;}
+async function pullProgress(n){
+  if(sb){try{
+    const {data}=await sb.from('wj_progress').select('tasks').eq('lead_id',cur.leadId).eq('newcomer',n).maybeSingle();
+    if(data) return data.tasks||{};
+  }catch(e){}}
+  try{return JSON.parse(localStorage.getItem(progLocalKey(n)))||{}}catch(e){return{}}
+}
+async function pushProgress(n,o){
+  localStorage.setItem(progLocalKey(n),JSON.stringify(o));
+  if(sb){try{await sb.from('wj_progress').upsert({lead_id:cur.leadId,newcomer:n,tasks:o,updated_at:new Date().toISOString()});}catch(e){}}
+}
+
+let state={},curNC="";
+async function openNC(n){
+  curNC=n;$("ncName").textContent=n;$("progCard").style.display="block";
+  $("tasks").innerHTML="<span class='hint'>讀取中…</span>";
+  await openSvc();
+  state=await pullProgress(n);
+  const host=$("tasks");host.innerHTML="";
+  TASKS.forEach(grp=>{
+    const h=document.createElement("div");h.className="grp";h.textContent=grp.g;host.appendChild(h);
+    grp.items.forEach(([k,label])=>{
+      const d=document.createElement("div");d.className="t"+(state[k]?" done":"");
+      d.innerHTML=`<span class="box"></span>${label}`;
+      d.onclick=()=>{state[k]=!state[k];if(!state[k])delete state[k];
+        d.classList.toggle("done");render();markProgDirty();};
+      host.appendChild(d);
+    });
+  });
+  resetProgSubmit();
+  render();$("svcCard").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function resetProgSubmit(){const b=$("progSubmit");b.disabled=true;b.classList.remove("sent");b.textContent="送出進度";$("saved").textContent="";$("saved").classList.remove("pending");}
+function markProgDirty(){const b=$("progSubmit");b.disabled=false;b.classList.remove("sent");b.textContent="送出進度";$("saved").textContent="尚未送出，記得按下方「送出」";$("saved").classList.add("pending");}
+$("progSubmit").onclick=async()=>{
+  const b=$("progSubmit");b.disabled=true;b.textContent="送出中…";
+  await pushProgress(curNC,state);
+  b.classList.add("sent");b.textContent="✓ 已送出";
+  $("saved").textContent="✓ 進度已送出";$("saved").classList.remove("pending");
+};
+function render(){
+  const c=Object.values(state).filter(Boolean).length;
+  $("barfill").style.width=(c/TOTAL*100)+"%";
+  $("win").classList.toggle("show",c>=GIFT && c<TOTAL);
+  $("crown").classList.toggle("show",c>=TOTAL);
+  $("cnt").innerHTML=(c>=TOTAL?"👑 ":"")+c+" / "+TOTAL;
+}
+</script>
+</body>
+</html>
