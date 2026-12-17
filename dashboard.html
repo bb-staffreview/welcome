@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>迎新之旅・負責人總覽</title>
+<style>
+:root{--parch:#f3e6c4;--parch2:#ead6ac;--ink:#4b3b25;--line:#9c7b45;--red:#b5452f;--green:#5f7d35;--gold:#e8b23a;--goldlt:#f6dd9a;}
+*{box-sizing:border-box}
+body{margin:0;font-family:"PingFang TC","Noto Sans TC","Heiti TC",sans-serif;color:var(--ink);background:#c9ad78;
+  background-image:radial-gradient(circle at 20% 10%,#f6ebcf,transparent 60%),radial-gradient(circle at 80% 90%,#e6cf9f,transparent 55%),linear-gradient(#e7d3a6,#d9bf8a);
+  -webkit-font-smoothing:antialiased;padding:0 0 60px;}
+.wrap{max-width:1000px;margin:0 auto;padding:16px;}
+.card{background:var(--parch);border:3px solid var(--line);border-radius:14px;box-shadow:0 6px 0 rgba(120,90,40,.25);padding:18px;margin:16px 0;}
+h1{font-size:24px;margin:4px 0;text-align:center;letter-spacing:1px}
+.sub{text-align:center;color:#7a6338;margin:0 0 6px;font-size:14px}
+/* 密碼門 */
+#gate{position:fixed;inset:0;background:rgba(80,60,30,.55);display:flex;align-items:center;justify-content:center;z-index:99;padding:20px}
+#gate .box{background:var(--parch);border:3px solid var(--line);border-radius:14px;padding:24px;max-width:340px;width:100%;text-align:center}
+#gate input{width:100%;padding:12px;border:2px solid var(--line);border-radius:10px;font-size:16px;margin:12px 0;font-family:inherit;text-align:center}
+#gate button{width:100%;padding:13px;border:none;border-radius:10px;background:var(--green);color:#fff;font-size:16px;font-weight:800;font-family:inherit;cursor:pointer}
+#gate .err{color:var(--red);font-size:13px;height:16px}
+#app{display:none}
+/* 統計 */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stat{background:var(--parch2);border:2px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+.stat .big{font-size:26px;font-weight:800;color:var(--red)}
+.stat .lab{font-size:12px;color:#6b5636;margin-top:2px}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.ctrl select,.ctrl button{font-family:inherit;font-size:14px;padding:9px 12px;border:2px solid var(--line);border-radius:9px;background:#fffaf0;color:var(--ink);cursor:pointer}
+.ctrl button.on{background:var(--green);color:#fff;border-color:var(--green)}
+.ctrl .sp{flex:1}
+/* 表 */
+.tbl{width:100%;border-collapse:collapse;margin-top:12px;font-size:13.5px}
+.tbl th,.tbl td{padding:8px 6px;text-align:left;border-bottom:1px solid #cbb485}
+.tbl th{background:var(--parch2);position:sticky;top:0;font-size:13px}
+.tbl td.nm{font-weight:700;white-space:nowrap}
+.pgbar{display:inline-block;vertical-align:middle;width:90px;height:11px;border-radius:6px;background:#e4d3ab;border:1px solid var(--line);overflow:hidden}
+.pgbar>i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--red))}
+.pgn{font-weight:700;margin-left:6px}
+.wk b{display:inline-block;width:16px;height:16px;line-height:16px;text-align:center;border-radius:50%;background:#d9c49a;color:#7a6338;font-size:10px;margin-right:1px}
+.wk b.y{background:var(--green);color:#fff}
+.tag{font-size:11px;padding:2px 7px;border-radius:9px;font-weight:700;white-space:nowrap}
+.tag.lag{background:#f6d9d2;color:var(--red)}
+.tag.gift{background:var(--goldlt);color:#8a5a12}
+.tag.crown{background:#f3cf6a;color:#7a3a10}
+.tag.mid{background:#e3ddc5;color:#6b5636}
+tr.lag td{background:#fbeee9}
+.foot{text-align:center;color:#7a6338;font-size:12px;margin-top:10px}
+@media(max-width:620px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .wrap{padding:10px}
+  .tbl .hide{display:none}
+  .pgbar{width:60px}
+}
+</style>
+</head>
+<body>
+
+<div id="gate">
+  <div class="box">
+    <h1 style="font-size:20px">🔒 負責人總覽</h1>
+    <p class="sub">請輸入管理密碼</p>
+    <input id="pw" type="password" placeholder="管理密碼" autocomplete="off">
+    <div class="err" id="gerr"></div>
+    <button id="gbtn">進入</button>
+  </div>
+</div>
+
+<div id="app">
+<div class="wrap">
+  <div class="card">
+    <h1>📊 迎新之旅・負責人總覽</h1>
+    <p class="sub">福30 受洗新家人・初信陪伴 14 關卡</p>
+    <div class="stats">
+      <div class="stat"><div class="big" id="stTotal">–</div><div class="lab">新家人總數</div></div>
+      <div class="stat"><div class="big" id="stStart">–</div><div class="lab">已開始回報</div></div>
+      <div class="stat"><div class="big" id="stGift">–</div><div class="lab">達 7 關 🎁</div></div>
+      <div class="stat"><div class="big" id="stCrown">–</div><div class="lab">全 14 關 👑</div></div>
+    </div>
+    <div class="ctrl">
+      <select id="fMu"></select>
+      <button id="sortRoster" class="on">依名冊</button>
+      <button id="sortLag">落後優先</button>
+      <span class="sp"></span>
+      <button id="refresh">🔄 重新整理</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <table class="tbl">
+      <thead><tr>
+        <th class="hide">牧區</th><th class="hide">小區</th><th class="hide">小組</th>
+        <th>領隊</th><th>新家人</th><th>進度</th><th class="hide">服事週</th><th>狀態</th>
+      </tr></thead>
+      <tbody id="rows"><tr><td colspan="8">讀取中…</td></tr></tbody>
+    </table>
+    <p class="foot">福氣教會 Blessed and Blessing Church ・ 僅供負責人檢視</p>
+  </div>
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="roster.js"></script>
+<script>
+// ====== 管理密碼（簡易版：明碼在前端，擋一般人；要改就改這一行）======
+const ADMIN_PW = "bbwj2026";
+
+const $=id=>document.getElementById(id);
+const WJ=window.WJ, GIFT=WJ.GIFT, TOTAL=WJ.TOTAL;
+let sb=null;try{sb=supabase.createClient(window.APP_CONFIG.supabaseUrl,window.APP_CONFIG.supabaseKey);}catch(e){}
+
+// 密碼門
+function unlock(){$("gate").style.display="none";$("app").style.display="block";loadAll();}
+if(sessionStorage.getItem("wj_admin")==="1") unlock();
+$("gbtn").onclick=()=>{
+  if($("pw").value===ADMIN_PW){sessionStorage.setItem("wj_admin","1");unlock();}
+  else{$("gerr").textContent="密碼不對";}
+};
+$("pw").addEventListener("keydown",e=>{if(e.key==="Enter")$("gbtn").click();});
+
+// 攤平名冊
+const FLAT=[];
+WJ.RAW.forEach(([mu,xiao,grp,lead,ncs])=>{
+  const id=WJ.leadId(xiao,grp,lead);
+  ncs.forEach(nc=>FLAT.push({mu,xiao,grp,lead,leadId:id,nc,cnt:0,weeks:[]}));
+});
+
+let sortMode="roster";
+async function loadAll(){
+  $("rows").innerHTML="<tr><td colspan='8'>讀取中…</td></tr>";
+  const prog={},svc={};
+  if(sb){try{
+    const [p,s]=await Promise.all([
+      sb.from('wj_progress').select('lead_id,newcomer,tasks'),
+      sb.from('wj_service').select('lead_id,newcomer,week,items')
+    ]);
+    (p.data||[]).forEach(r=>prog[r.lead_id+"|"+r.newcomer]=r.tasks||{});
+    (s.data||[]).forEach(r=>{const k=r.lead_id+"|"+r.newcomer;svc[k]=svc[k]||new Set();if(r.items&&Object.keys(r.items).length)svc[k].add(r.week);});
+  }catch(e){}}
+  FLAT.forEach(f=>{const k=f.leadId+"|"+f.nc;f.cnt=Object.values(prog[k]||{}).filter(Boolean).length;f.weeks=svc[k]?[...svc[k]].sort():[];});
+  renderFilter();render();
+}
+function renderFilter(){
+  const mus=["全部牧區",...new Set(FLAT.map(f=>f.mu))];
+  if($("fMu").options.length===0) $("fMu").innerHTML=mus.map(m=>`<option>${m}</option>`).join("");
+}
+function render(){
+  const mu=$("fMu").value||"全部牧區";
+  let list=FLAT.filter(f=>mu==="全部牧區"||f.mu===mu);
+  if(sortMode==="lag") list=[...list].sort((a,b)=>a.cnt-b.cnt);
+  // 統計（依篩選）
+  $("stTotal").textContent=list.length;
+  $("stStart").textContent=list.filter(f=>f.cnt>0).length;
+  $("stGift").textContent=list.filter(f=>f.cnt>=GIFT).length;
+  $("stCrown").textContent=list.filter(f=>f.cnt>=TOTAL).length;
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  $("rows").innerHTML=list.map(f=>{
+    const lag=f.cnt<=1;
+    const tag=f.cnt>=TOTAL?'<span class="tag crown">👑 完成</span>':f.cnt>=GIFT?'<span class="tag gift">🎁 達標</span>':lag?'<span class="tag lag">落後</span>':'<span class="tag mid">進行中</span>';
+    const wk=[1,2,3,4].map(w=>`<b class="${f.weeks.includes(w)?'y':''}">${w}</b>`).join('');
+    return `<tr class="${lag?'lag':''}">
+      <td class="hide">${esc(f.mu)}</td><td class="hide">${esc(f.xiao)}</td><td class="hide">${esc(f.grp)}</td>
+      <td>${esc(f.lead)}</td><td class="nm">${esc(f.nc)}</td>
+      <td><span class="pgbar"><i style="width:${f.cnt/TOTAL*100}%"></i></span><span class="pgn">${f.cnt}/${TOTAL}</span></td>
+      <td class="hide wk">${wk}</td><td>${tag}</td></tr>`;
+  }).join("")||"<tr><td colspan='8'>沒有資料</td></tr>";
+}
+$("fMu").onchange=render;
+$("sortRoster").onclick=()=>{sortMode="roster";$("sortRoster").classList.add("on");$("sortLag").classList.remove("on");render();};
+$("sortLag").onclick=()=>{sortMode="lag";$("sortLag").classList.add("on");$("sortRoster").classList.remove("on");render();};
+$("refresh").onclick=loadAll;
+</script>
+</body>
+</html>

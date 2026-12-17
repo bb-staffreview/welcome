@@ -51,6 +51,17 @@ select:disabled{opacity:.45}
   background:var(--parch2);color:var(--ink);font-weight:700;font-size:16px;cursor:pointer}
 .btnrow button.on{background:var(--green);color:#fff;border-color:var(--green)}
 .hint{font-size:13px;color:#8a7140;margin-top:4px}
+.ncrow{flex:1 1 100%;display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--parch2);
+  color:var(--ink);font-family:inherit;cursor:pointer;text-align:left}
+.ncrow.on{border-color:var(--green);background:#eaf1dc}
+.ncrow .nm{font-weight:800;font-size:16px;flex:0 0 auto}
+.ncrow .pgbar{flex:1 1 80px;min-width:70px;height:12px;border-radius:7px;background:#e4d3ab;border:1px solid var(--line);overflow:hidden}
+.ncrow .pgbar>i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--red))}
+.ncrow .pgn{flex:0 0 auto;font-size:13px;color:#6b5636;font-weight:700;white-space:nowrap}
+.ncrow .pgn b{display:inline-block;width:17px;height:17px;line-height:17px;text-align:center;border-radius:50%;
+  background:#d9c49a;color:#7a6338;font-size:11px;margin-left:1px;font-weight:700}
+.ncrow .pgn b.y{background:var(--green);color:#fff}
 .tasks{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:4px}
 .grp{grid-column:1/-1;font-weight:700;color:var(--red);margin-top:6px;border-bottom:1.5px dashed var(--line);padding-bottom:3px}
 .t{position:relative;background:var(--parch2);border:2px solid var(--line);border-radius:12px;
@@ -136,7 +147,7 @@ select:disabled{opacity:.45}
       <select id="s4" disabled><option value="">—</option></select>
     </div>
     <div class="step">
-      <div class="lab"><span class="dot">5</span>選擇要回報的新家人</div>
+      <div class="lab"><span class="dot">5</span>你的小隊（點名字回報／看進度）</div>
       <div class="btnrow" id="ncbtns"><span class="hint">請先完成上面的選擇</span></div>
     </div>
   </div>
@@ -175,54 +186,10 @@ select:disabled{opacity:.45}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
+<script src="roster.js"></script>
 <script>
-// ===== 種子資料：牧區 → 小區 → 小組 → 領隊 → 新家人（小組由福30受洗名單撈出）=====
-const RAW = [
- ["成人牧區","德民區","柏淵小組","洪國霖",["陳力儀"]],
- ["成人牧區","德民區","柏淵小組","邱君玲",["王瀅智","戴丹妮"]],
- ["成人牧區","德民區","筱瑩小組","李筱瑩",["楊乙真"]],
- ["成人牧區","德民區","德民小組","盧榆臻",["楊東棋"]],
- ["成人牧區","德民區","陶平小組","陶平",["蔡幸蓉"]],
- ["成人牧區","德民區","朝聖小組","林秀䔛",["郭美慧"]],
- ["成人牧區","德民區","弘甫小組","鄭弘甫",["廖學廣"]],
- ["成人牧區","德民區","庭雪小組","黃庭雪",["溫詠涵"]],
- ["成人牧區","德民區","能翔小組","邱雯琳",["趙俊傑","呂筱婷"]],
- ["成人牧區","德民區","順龍小組","徐美芳",["謝斉展"]],
- ["成人牧區","德民區","柏華小組","張尹宣",["劉佳琳"]],
- ["成人牧區","德民區","千閔小組","鐘千閔",["李玉軒"]],
- ["成人牧區","家中區","白薇小組","高家中",["陳舜生","林冠淳"]],
- ["成人牧區","家中區","于珊小組","邱于珊",["宋柏諺"]],
- ["成人牧區","柏宏區","敏恩小組","謝政洋、林怡萱",["徐毓瑄","陳傳曜"]],
- ["成人牧區","柏宏區","儷螢小組","羅安妤、王儷螢",["謝貞瑜","賈靜荃"]],
- ["成人牧區","柏宏區","儷螢小組","黃珮婷",["許馨予","辛健鴻"]],
- ["成人牧區","志靖區","志靖小組","黃真娌",["陳佳和","劉采羚","鍾秝萱"]],
- ["成人牧區","潤森區","幼綿小組","傅秀景",["張世佳"]],
- ["成人牧區","文峰區","孟香小組","馮德祿",["熊偉達"]],
- ["成人牧區","文峰區","淑珍小組","李麗琪",["鍾秋倢"]],
- ["成人牧區","照旺區","月雲小組","鍾月雲",["劉啓功"]],
- ["成人牧區","沛宏區","雅琇小組","張雅琇",["張玉尾"]],
- ["成人牧區","迺安區","翠珍小組","王雅芳",["蘇絃玲"]],
- ["社青牧區","志宏區","宸鑫小組","蔡宸濬",["蔡明傑","蔡明華"]],
- ["社青牧區","志宏區","毅樹小組","楊舒婷",["黃鈺雯"]],
- ["DJ牧區","曉荷區","曉荷小組","蘇瑞婷",["李孟苹"]],
-];
-
-const TASKS = [
- {g:"❶ 每週參加細胞小組（共 4 次）",items:[["cell1","第 1 週・細胞小組"],["cell2","第 2 週・細胞小組"],["cell3","第 3 週・細胞小組"],["cell4","第 4 週・細胞小組"]]},
- {g:"❷ 每週參加主日崇拜（共 4 次）",items:[["sun1","第 1 週・主日崇拜"],["sun2","第 2 週・主日崇拜"],["sun3","第 3 週・主日崇拜"],["sun4","第 4 週・主日崇拜"]]},
- {g:"❸ 《初信關鍵40》QT（共 4 次）",items:[["qt1","線上 QT・第 1 次"],["qt2","線上 QT・第 2 次"],["qt3","線上 QT・第 3 次"],["qtf","實體 QT・面對面一次"]]},
- {g:"❹ 牧養的約",items:[["zone","與區長有約"],["pastor","與牧長有約"]]},
-];
-// 領隊本週服事項目（照福29表單，可複選）
-const SVC = [
- ["s_sun","我有邀約新家人參加主日崇拜"],
- ["s_cell","我有邀約新家人參加小組聚會"],
- ["s_qt","我有帶領新家人線上 QT"],
- ["s_qtf","我有與新家人「面對面」進行《初信關鍵40天》QT（旅程中至少需實體 QT 一次）"],
- ["s_zone","我有邀約新家人參加『區長日』活動"],
- ["s_pastor","我有邀約新家人參加『與牧者有約』活動"],
-];
-const GIFT = 7, TOTAL = 14;
+// 共用名冊（roster.js）
+const RAW=window.WJ.RAW, TASKS=window.WJ.TASKS, SVC=window.WJ.SVC, GIFT=window.WJ.GIFT, TOTAL=window.WJ.TOTAL;
 
 // Supabase（共用 AI 助理專案，wj_ 表）
 let sb=null;
@@ -255,14 +222,39 @@ function reset(from){
 s1.onchange=()=>{cur.mu=s1.value;reset(2);if(!cur.mu)return;fill(s2,Object.keys(tree[cur.mu]),"— 請選擇小區 —");s2.disabled=false;};
 s2.onchange=()=>{cur.xiao=s2.value;reset(3);if(!cur.xiao)return;fill(s3,Object.keys(tree[cur.mu][cur.xiao]),"— 請選擇小組 —");s3.disabled=false;};
 s3.onchange=()=>{cur.grp=s3.value;reset(4);if(!cur.grp)return;fill(s4,Object.keys(tree[cur.mu][cur.xiao][cur.grp]),"— 請選擇領隊 —");s4.disabled=false;};
-s4.onchange=()=>{cur.lead=s4.value;$("progCard").style.display="none";$("svcCard").style.display="none";
+s4.onchange=()=>{cur.lead=s4.value;$("progCard").style.display="none";$("svcCard").style.display="none";curNC="";
   if(!cur.lead){$("ncbtns").innerHTML="<span class='hint'>請先完成上面的選擇</span>";return;}
-  const L=tree[cur.mu][cur.xiao][cur.grp][cur.lead];cur.leadId=L.id;
-  $("ncbtns").innerHTML=L.ncs.map(n=>`<button data-n="${n}">${n}</button>`).join("");
-  $("ncbtns").querySelectorAll("button").forEach(b=>b.onclick=()=>{
-    $("ncbtns").querySelectorAll("button").forEach(x=>x.classList.remove("on"));
-    b.classList.add("on");openNC(b.dataset.n);});
+  cur.leadId=tree[cur.mu][cur.xiao][cur.grp][cur.lead].id;
+  loadTeam();
 };
+
+// 小隊進度總覽（領隊自己檢查；每位新家人 X/14＋禮物/皇冠＋各週服事）
+async function loadTeam(){
+  const host=$("ncbtns");host.innerHTML="<span class='hint'>讀取中…</span>";
+  const ncs=tree[cur.mu][cur.xiao][cur.grp][cur.lead].ncs;
+  const prog={},svc={};
+  if(sb){try{
+    const [p,s]=await Promise.all([
+      sb.from('wj_progress').select('newcomer,tasks').eq('lead_id',cur.leadId),
+      sb.from('wj_service').select('newcomer,week,items').eq('lead_id',cur.leadId)
+    ]);
+    (p.data||[]).forEach(r=>prog[r.newcomer]=r.tasks||{});
+    (s.data||[]).forEach(r=>{svc[r.newcomer]=svc[r.newcomer]||new Set();if(r.items&&Object.keys(r.items).length)svc[r.newcomer].add(r.week);});
+  }catch(e){}}
+  else{ncs.forEach(n=>{try{prog[n]=JSON.parse(localStorage.getItem(progLocalKey(n)))||{}}catch(e){}});}
+  host.innerHTML="";
+  ncs.forEach(n=>{
+    const cnt=Object.values(prog[n]||{}).filter(Boolean).length;
+    const weeks=svc[n]?[...svc[n]]:[];
+    const badge=cnt>=TOTAL?"👑":cnt>=GIFT?"🎁":"";
+    const row=document.createElement("button");row.className="ncrow"+(n===curNC?" on":"");row.dataset.n=n;
+    row.innerHTML=`<span class="nm">${n} ${badge}</span>`+
+      `<span class="pgbar"><i style="width:${cnt/TOTAL*100}%"></i></span>`+
+      `<span class="pgn">${cnt}/${TOTAL}　服事 ${[1,2,3,4].map(w=>`<b class="${weeks.includes(w)?'y':''}">${w}</b>`).join('')}</span>`;
+    row.onclick=()=>{host.querySelectorAll('.ncrow').forEach(x=>x.classList.remove('on'));row.classList.add('on');openNC(n);};
+    host.appendChild(row);
+  });
+}
 
 // ===== 領隊本週服事（對應 領隊－新家人－週次）=====
 let curWk=0, svcCache={};
@@ -313,6 +305,7 @@ $("svcSubmit").onclick=async()=>{
   await pushService(curWk,svcCache[curWk]||{});
   b.classList.add("sent");b.textContent="✓ 已送出";
   $("svcSaved").textContent="✓ 已送出第"+["一","二","三","四"][curWk-1]+"週服事";$("svcSaved").classList.remove("pending");
+  loadTeam();
 };
 
 // ===== 新家人 14 關卡 =====
@@ -356,6 +349,7 @@ $("progSubmit").onclick=async()=>{
   await pushProgress(curNC,state);
   b.classList.add("sent");b.textContent="✓ 已送出";
   $("saved").textContent="✓ 進度已送出";$("saved").classList.remove("pending");
+  loadTeam();
 };
 function render(){
   const c=Object.values(state).filter(Boolean).length;
