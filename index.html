@@ -163,7 +163,7 @@ select:disabled{opacity:.45}
       </div>
     </div>
     <div class="tasks" id="svcTasks" style="grid-template-columns:1fr"></div>
-    <button class="submit" id="svcSubmit" disabled>送出本週服事</button>
+    <p class="hint" style="text-align:center;margin-top:6px">勾選完這位新家人的服事後，和下方進度<b>一起按「送出」</b>即可。</p>
     <div class="saved" id="svcSaved"></div>
   </div>
 
@@ -177,7 +177,7 @@ select:disabled{opacity:.45}
       <div class="win" id="win">🎉 恭喜！已完成 7 關，可領取精美禮物一份！</div>
       <div class="crown" id="crown"><span class="big">👑</span>全數完成！14 關全數蓋章<br>恭喜這位新家人走完整趟迎新之旅！</div>
     </div>
-    <button class="submit" id="progSubmit" disabled>送出進度</button>
+    <button class="submit" id="progSubmit" disabled>送出</button>
     <div class="saved" id="saved"></div>
   </div>
 
@@ -297,16 +297,8 @@ function renderSvc(){
   });
   resetSvcSubmit();
 }
-function resetSvcSubmit(){const b=$("svcSubmit");b.disabled=true;b.classList.remove("sent");b.textContent="送出本週服事";$("svcSaved").textContent="";$("svcSaved").classList.remove("pending");}
-function markSvcDirty(){const b=$("svcSubmit");b.disabled=false;b.classList.remove("sent");b.textContent="送出本週服事";$("svcSaved").textContent="尚未送出，記得按下方「送出」";$("svcSaved").classList.add("pending");}
-$("svcSubmit").onclick=async()=>{
-  if(!curWk)return;
-  const b=$("svcSubmit");b.disabled=true;b.textContent="送出中…";
-  await pushService(curWk,svcCache[curWk]||{});
-  b.classList.add("sent");b.textContent="✓ 已送出";
-  $("svcSaved").textContent="✓ 已送出第"+["一","二","三","四"][curWk-1]+"週服事";$("svcSaved").classList.remove("pending");
-  loadTeam();
-};
+function resetSvcSubmit(){$("svcSaved").textContent="";$("svcSaved").classList.remove("pending");}
+function markSvcDirty(){markProgDirty();$("svcSaved").textContent="尚未送出，記得和進度一起按「送出」";$("svcSaved").classList.add("pending");}
 
 // ===== 新家人 14 關卡 =====
 function progLocalKey(n){return "wj_"+cur.leadId+"_"+n;}
@@ -342,13 +334,15 @@ async function openNC(n){
   resetProgSubmit();
   render();$("svcCard").scrollIntoView({behavior:"smooth",block:"start"});
 }
-function resetProgSubmit(){const b=$("progSubmit");b.disabled=true;b.classList.remove("sent");b.textContent="送出進度";$("saved").textContent="";$("saved").classList.remove("pending");}
-function markProgDirty(){const b=$("progSubmit");b.disabled=false;b.classList.remove("sent");b.textContent="送出進度";$("saved").textContent="尚未送出，記得按下方「送出」";$("saved").classList.add("pending");}
+function resetProgSubmit(){const b=$("progSubmit");b.disabled=true;b.classList.remove("sent");b.textContent="送出";$("saved").textContent="";$("saved").classList.remove("pending");}
+function markProgDirty(){const b=$("progSubmit");b.disabled=false;b.classList.remove("sent");b.textContent="送出";$("saved").textContent="尚未送出，記得按下方「送出」";$("saved").classList.add("pending");}
 $("progSubmit").onclick=async()=>{
   const b=$("progSubmit");b.disabled=true;b.textContent="送出中…";
   await pushProgress(curNC,state);
+  if(curWk) await pushService(curWk,svcCache[curWk]||{});
   b.classList.add("sent");b.textContent="✓ 已送出";
-  $("saved").textContent="✓ 進度已送出";$("saved").classList.remove("pending");
+  $("saved").textContent="✓ 已送出"+(curWk?"（含第"+["一","二","三","四"][curWk-1]+"週服事）":"");$("saved").classList.remove("pending");
+  $("svcSaved").textContent="";$("svcSaved").classList.remove("pending");
   loadTeam();
 };
 function render(){
