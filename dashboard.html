@@ -46,12 +46,27 @@ h1{font-size:24px;margin:4px 0;text-align:center;letter-spacing:1px}
 .tag.crown{background:#f3cf6a;color:#7a3a10}
 .tag.mid{background:#e3ddc5;color:#6b5636}
 tr.lag td{background:#fbeee9}
+tr.mrow{cursor:pointer}
+tr.mrow:hover td{background:#f0e3bf}
+tr.mrow.lag:hover td{background:#f6e2db}
+td.ar{width:16px;color:#9c7b45;text-align:center;font-size:11px}
+tr.det>td{background:#fbf3df;padding:10px 14px}
+.detwrap{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px}
+.dg{padding:4px 0}
+.dgt{font-weight:800;font-size:13px;color:#7a3a10;margin-bottom:4px}
+.til{display:flex;flex-wrap:wrap;gap:4px 10px}
+.ti{font-size:12.5px;color:#a98c5a}
+.ti.d{color:var(--green);font-weight:700}
+.sw{font-size:12.5px;margin:2px 0}
+.sw b{color:var(--red)}
+.muted{font-size:12.5px;color:#a98c5a}
 .foot{text-align:center;color:#7a6338;font-size:12px;margin-top:10px}
 @media(max-width:620px){
   .stats{grid-template-columns:repeat(2,1fr)}
   .wrap{padding:10px}
   .tbl .hide{display:none}
   .pgbar{width:60px}
+  .detwrap{grid-template-columns:1fr}
 }
 </style>
 </head>
@@ -91,7 +106,7 @@ tr.lag td{background:#fbeee9}
     <table class="tbl">
       <thead><tr>
         <th class="hide">牧區</th><th class="hide">小區</th><th class="hide">小組</th>
-        <th>領隊</th><th>新家人</th><th>進度</th><th class="hide">服事週</th><th>狀態</th>
+        <th>領隊</th><th>新家人</th><th>進度</th><th class="hide">服事週</th><th>狀態</th><th></th>
       </tr></thead>
       <tbody id="rows"><tr><td colspan="8">讀取中…</td></tr></tbody>
     </table>
@@ -130,16 +145,16 @@ WJ.RAW.forEach(([mu,xiao,grp,lead,ncs])=>{
 let sortMode="roster";
 async function loadAll(){
   $("rows").innerHTML="<tr><td colspan='8'>讀取中…</td></tr>";
-  const prog={},svc={};
+  const prog={},svc={},svcFull={};
   if(sb){try{
     const [p,s]=await Promise.all([
       sb.from('wj_progress').select('lead_id,newcomer,tasks'),
       sb.from('wj_service').select('lead_id,newcomer,week,items')
     ]);
     (p.data||[]).forEach(r=>prog[r.lead_id+"|"+r.newcomer]=r.tasks||{});
-    (s.data||[]).forEach(r=>{const k=r.lead_id+"|"+r.newcomer;svc[k]=svc[k]||new Set();if(r.items&&Object.keys(r.items).length)svc[k].add(r.week);});
+    (s.data||[]).forEach(r=>{const k=r.lead_id+"|"+r.newcomer;svc[k]=svc[k]||new Set();if(r.items&&Object.keys(r.items).length)svc[k].add(r.week);svcFull[k]=svcFull[k]||{};svcFull[k][r.week]=r.items||{};});
   }catch(e){}}
-  FLAT.forEach(f=>{const k=f.leadId+"|"+f.nc;f.cnt=Object.values(prog[k]||{}).filter(Boolean).length;f.weeks=svc[k]?[...svc[k]].sort():[];});
+  FLAT.forEach(f=>{const k=f.leadId+"|"+f.nc;const t=prog[k]||{};f.tasks=t;f.cnt=Object.values(t).filter(Boolean).length;f.weeks=svc[k]?[...svc[k]].sort():[];f.svc=svcFull[k]||{};});
   renderFilter();render();
 }
 function renderFilter(){
@@ -156,17 +171,39 @@ function render(){
   $("stGift").textContent=list.filter(f=>f.cnt>=GIFT).length;
   $("stCrown").textContent=list.filter(f=>f.cnt>=TOTAL).length;
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  $("rows").innerHTML=list.map(f=>{
+  const detHTML=f=>{
+    const done=f.tasks||{};
+    const groups=WJ.TASKS.map(g=>{
+      const its=g.items.map(([k,lab])=>`<span class="ti ${done[k]?'d':''}">${done[k]?'✓':'○'} ${esc(lab)}</span>`).join('');
+      return `<div class="dg"><div class="dgt">${esc(g.g)}</div><div class="til">${its}</div></div>`;
+    }).join('');
+    const weeks=[1,2,3,4].map(w=>{
+      const items=(f.svc||{})[w]||{};
+      const on=WJ.SVC.filter(([k])=>items[k]).map(([k,lab])=>esc(lab));
+      return on.length?`<div class="sw"><b>第 ${w} 週</b>：${on.join('、')}</div>`:'';
+    }).filter(Boolean).join('');
+    const svcBlock=`<div class="dg"><div class="dgt">領隊本週服事</div>${weeks||'<div class="muted">尚無服事回報</div>'}</div>`;
+    return `<div class="detwrap">${groups}${svcBlock}</div>`;
+  };
+  const rows=[];
+  list.forEach((f,i)=>{
     const lag=f.cnt<=1;
     const tag=f.cnt>=TOTAL?'<span class="tag crown">👑 完成</span>':f.cnt>=GIFT?'<span class="tag gift">🎁 達標</span>':lag?'<span class="tag lag">落後</span>':'<span class="tag mid">進行中</span>';
     const wk=[1,2,3,4].map(w=>`<b class="${f.weeks.includes(w)?'y':''}">${w}</b>`).join('');
-    return `<tr class="${lag?'lag':''}">
+    rows.push(`<tr class="mrow ${lag?'lag':''}" data-i="${i}">
       <td class="hide">${esc(f.mu)}</td><td class="hide">${esc(f.xiao)}</td><td class="hide">${esc(f.grp)}</td>
       <td>${esc(f.lead)}</td><td class="nm">${esc(f.nc)}</td>
       <td><span class="pgbar"><i style="width:${f.cnt/TOTAL*100}%"></i></span><span class="pgn">${f.cnt}/${TOTAL}</span></td>
-      <td class="hide wk">${wk}</td><td>${tag}</td></tr>`;
-  }).join("")||"<tr><td colspan='8'>沒有資料</td></tr>";
+      <td class="hide wk">${wk}</td><td>${tag}</td><td class="ar" id="ar${i}">▸</td></tr>`);
+    rows.push(`<tr class="det" id="det${i}" style="display:none"><td colspan="9">${detHTML(f)}</td></tr>`);
+  });
+  $("rows").innerHTML=rows.join("")||"<tr><td colspan='9'>沒有資料</td></tr>";
 }
+$("rows").addEventListener("click",e=>{
+  const tr=e.target.closest("tr.mrow");if(!tr)return;
+  const i=tr.getAttribute("data-i");const det=$("det"+i),ar=$("ar"+i);
+  const open=det.style.display==="none";det.style.display=open?"table-row":"none";if(ar)ar.textContent=open?"▾":"▸";
+});
 $("fMu").onchange=render;
 $("sortRoster").onclick=()=>{sortMode="roster";$("sortRoster").classList.add("on");$("sortLag").classList.remove("on");render();};
 $("sortLag").onclick=()=>{sortMode="lag";$("sortLag").classList.add("on");$("sortRoster").classList.remove("on");render();};
