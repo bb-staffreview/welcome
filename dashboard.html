@@ -20,7 +20,7 @@ h1{font-size:24px;margin:4px 0;text-align:center;letter-spacing:1px}
 #gate input{width:100%;padding:12px;border:2px solid var(--line);border-radius:10px;font-size:16px;margin:12px 0;font-family:inherit;text-align:center}
 #gate button{width:100%;padding:13px;border:none;border-radius:10px;background:var(--green);color:#fff;font-size:16px;font-weight:800;font-family:inherit;cursor:pointer}
 #gate .err{color:var(--red);font-size:13px;height:16px}
-#app{display:none}
+#app{display:block}
 /* 統計 */
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .stat{background:var(--parch2);border:2px solid var(--line);border-radius:12px;padding:12px;text-align:center}
@@ -72,16 +72,6 @@ tr.det>td{background:#fbf3df;padding:10px 14px}
 </head>
 <body>
 
-<div id="gate">
-  <div class="box">
-    <h1 style="font-size:20px">🔒 負責人總覽</h1>
-    <p class="sub">請輸入管理密碼</p>
-    <input id="pw" type="password" placeholder="管理密碼" autocomplete="off">
-    <div class="err" id="gerr"></div>
-    <button id="gbtn">進入</button>
-  </div>
-</div>
-
 <div id="app">
 <div class="wrap">
   <div class="card">
@@ -119,21 +109,11 @@ tr.det>td{background:#fbf3df;padding:10px 14px}
 <script src="config.js"></script>
 <script src="roster.js"></script>
 <script>
-// ====== 管理密碼（簡易版：明碼在前端，擋一般人；要改就改這一行）======
-const ADMIN_PW = "bbwj2026";
-
 const $=id=>document.getElementById(id);
 const WJ=window.WJ, GIFT=WJ.GIFT, TOTAL=WJ.TOTAL;
 let sb=null;try{sb=supabase.createClient(window.APP_CONFIG.supabaseUrl,window.APP_CONFIG.supabaseKey);}catch(e){}
 
-// 密碼門
-function unlock(){$("gate").style.display="none";$("app").style.display="block";loadAll();}
-if(sessionStorage.getItem("wj_admin")==="1") unlock();
-$("gbtn").onclick=()=>{
-  if($("pw").value===ADMIN_PW){sessionStorage.setItem("wj_admin","1");unlock();}
-  else{$("gerr").textContent="密碼不對";}
-};
-$("pw").addEventListener("keydown",e=>{if(e.key==="Enter")$("gbtn").click();});
+// 開放檢視，不需密碼（實際載入在程式最後呼叫）
 
 // 攤平名冊
 const FLAT=[];
@@ -208,6 +188,7 @@ $("fMu").onchange=render;
 $("sortRoster").onclick=()=>{sortMode="roster";$("sortRoster").classList.add("on");$("sortLag").classList.remove("on");render();};
 $("sortLag").onclick=()=>{sortMode="lag";$("sortLag").classList.add("on");$("sortRoster").classList.remove("on");render();};
 $("refresh").onclick=loadAll;
+loadAll();
 </script>
 </body>
 </html>
